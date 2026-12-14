@@ -11,6 +11,7 @@ export default function BookingForm({rooms, initialRoomId, initialDate, onBooked
     endTime: '10:00',
   });
   const [message, setMessage] = useState(null);
+  const [dateError, setDateError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -19,6 +20,7 @@ export default function BookingForm({rooms, initialRoomId, initialDate, onBooked
       roomId: initialRoomId ? String(initialRoomId) : prev.roomId,
       date: initialDate || prev.date,
     }));
+    setDateError('');
   }, [initialRoomId, initialDate]);
 
   useEffect(() => {
@@ -34,6 +36,10 @@ export default function BookingForm({rooms, initialRoomId, initialDate, onBooked
 
   const submit = async (event) => {
     event.preventDefault();
+    if (dateError) {
+      setMessage({type: 'error', text: dateError});
+      return;
+    }
     setSubmitting(true);
     setMessage(null);
     try {
@@ -80,6 +86,12 @@ export default function BookingForm({rooms, initialRoomId, initialDate, onBooked
           <DateInput
             value={form.date}
             onChange={(date) => setForm({...form, date})}
+            onInvalid={(err) => {
+              setDateError(err);
+              if (err) setMessage({type: 'error', text: err});
+              else setMessage((prev) => (prev?.type === 'error' ? null : prev));
+            }}
+            hasError={Boolean(dateError)}
             ariaLabel="Ngày đặt phòng"
           />
         </div>

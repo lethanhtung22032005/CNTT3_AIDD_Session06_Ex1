@@ -277,6 +277,10 @@ body {
   width: 100%;
 }
 
+.date-input-wrap.is-invalid {
+  border-color: var(--brand-red);
+}
+
 .date-input-wrap.date-pill {
   width: auto;
   padding: 6px 10px 6px 12px;
@@ -394,12 +398,18 @@ body {
 
 @media (max-width: 600px) {
   .top-bar-inner {
-    padding: 0 14px;
-    gap: 16px;
+    height: auto;
+    padding: 10px 14px;
+    gap: 8px 16px;
+    flex-wrap: wrap;
   }
 
   .top-nav {
-    gap: 14px;
+    width: 100%;
+    height: auto;
+    gap: 16px;
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 
   .main-content {

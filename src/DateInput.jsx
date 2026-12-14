@@ -1,19 +1,36 @@
 import {useEffect, useRef, useState} from 'react';
 import {formatDateVi, parseDateVi} from './dateUtils.js';
 
-export default function DateInput({value, onChange, prefix, className = '', ariaLabel = 'Chọn ngày'}) {
+const INVALID_DATE_MSG = 'Ngày không hợp lệ, vui lòng nhập đúng định dạng dd/mm/yyyy';
+
+export default function DateInput({
+  value,
+  onChange,
+  onInvalid,
+  hasError = false,
+  prefix,
+  className = '',
+  ariaLabel = 'Chọn ngày',
+}) {
   const [text, setText] = useState(formatDateVi(value));
   const pickerRef = useRef(null);
 
   useEffect(() => {
-    setText(formatDateVi(value));
+    if (value && parseDateVi(text) !== value) {
+      setText(formatDateVi(value));
+    }
   }, [value]);
 
   const handleTextChange = (event) => {
     const next = event.target.value;
     setText(next);
     const parsed = parseDateVi(next);
-    if (parsed) onChange(parsed);
+    if (parsed) {
+      onChange(parsed);
+      if (onInvalid) onInvalid('');
+    } else if (onInvalid) {
+      onInvalid(INVALID_DATE_MSG);
+    }
   };
 
   const handleBlur = () => {
@@ -21,8 +38,21 @@ export default function DateInput({value, onChange, prefix, className = '', aria
     if (parsed) {
       if (parsed !== value) onChange(parsed);
       setText(formatDateVi(parsed));
-    } else {
-      setText(formatDateVi(value));
+      if (onInvalid) onInvalid('');
+    } else if (onInvalid) {
+      onInvalid(INVALID_DATE_MSG);
+    }
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key !== 'Enter') return;
+    const parsed = parseDateVi(text);
+    if (parsed) {
+      setText(formatDateVi(parsed));
+      if (parsed !== value) onChange(parsed);
+      if (onInvalid) onInvalid('');
+    } else if (onInvalid) {
+      onInvalid(INVALID_DATE_MSG);
     }
   };
 
@@ -38,17 +68,19 @@ export default function DateInput({value, onChange, prefix, className = '', aria
   };
 
   return (
-    <div className={`date-input-wrap ${className}`.trim()}>
+    <div className={`date-input-wrap ${hasError ? 'is-invalid' : ''} ${className}`.trim()}>
       {prefix ? <span className="date-input-prefix">{prefix}</span> : null}
       <input
         type="text"
         inputMode="numeric"
         placeholder="dd/mm/yyyy"
         aria-label={ariaLabel}
+        aria-invalid={hasError}
         className="date-input-text"
         value={text}
         onChange={handleTextChange}
         onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
       />
       <button
         type="button"
@@ -70,7 +102,11 @@ export default function DateInput({value, onChange, prefix, className = '', aria
         className="date-input-native"
         value={value}
         onChange={(event) => {
-          if (event.target.value) onChange(event.target.value);
+          if (event.target.value) {
+            setText(formatDateVi(event.target.value));
+            onChange(event.target.value);
+            if (onInvalid) onInvalid('');
+          }
         }}
         tabIndex={-1}
         aria-hidden="true"

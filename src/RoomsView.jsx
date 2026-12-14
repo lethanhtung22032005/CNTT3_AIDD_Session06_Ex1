@@ -5,6 +5,7 @@ export default function RoomsView({rooms, date, onDateChange, onBookRoom}) {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [dateError, setDateError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -42,9 +43,12 @@ export default function RoomsView({rooms, date, onDateChange, onBookRoom}) {
           prefix="Ngày:"
           value={date}
           onChange={onDateChange}
+          onInvalid={setDateError}
+          hasError={Boolean(dateError)}
           className="date-pill"
           ariaLabel="Ngày xem phòng họp"
         />
+        {dateError ? <p className="form-message is-error" role="alert">{dateError}</p> : null}
       </div>
 
       {error ? <p className="form-message is-error">{error}</p> : null}

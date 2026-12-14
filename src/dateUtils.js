@@ -5,11 +5,12 @@ export function formatDateVi(isoDate) {
 }
 
 export function parseDateVi(text) {
-  const match = text.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  const match = text.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (!match) return null;
   const day = Number(match[1]);
   const month = Number(match[2]);
   const year = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
   const probe = new Date(Date.UTC(year, month - 1, day));
   if (
     probe.getUTCFullYear() !== year ||
